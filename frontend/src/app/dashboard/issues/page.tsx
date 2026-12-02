@@ -326,8 +326,7 @@ export default function DashboardIssuesPage() {
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         onSuccess={() => {
-          setIsImportModalOpen(false);
-          loadIssues();
+          void loadIssues();
         }}
       />
     </main>

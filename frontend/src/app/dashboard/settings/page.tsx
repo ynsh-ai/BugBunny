@@ -21,12 +21,17 @@ import {
 import { GitHubBrandIcon } from "@/components/AuthIcons";
 import {
   DEFAULT_ONBOARDING_STATE,
+  DEVELOPER_ROLE_OPTIONS,
+  DeveloperProfile,
+  DeveloperProfileErrors,
   getOnboardingState,
   getStoredUser,
+  INTENDED_USE_OPTIONS,
   OnboardingState,
   resetOnboarding,
   saveOnboardingState,
   StoredUser,
+  validateDeveloperProfile,
 } from "@/lib/auth";
 
 export default function DashboardSettingsPage() {
@@ -38,13 +43,22 @@ export default function DashboardSettingsPage() {
   const [showConfirmReset, setShowConfirmReset] = useState<boolean>(false);
   const [storedUser, setStoredUserState] = useState<StoredUser | null>(null);
   const [onboardingState, setOnboardingState] = useState<OnboardingState>(DEFAULT_ONBOARDING_STATE);
+  const [profileDraft, setProfileDraft] = useState<DeveloperProfile>(
+    DEFAULT_ONBOARDING_STATE.developerProfile
+  );
+  const [profileErrors, setProfileErrors] = useState<DeveloperProfileErrors>({});
+  const [profileSavedMsg, setProfileSavedMsg] = useState<string | null>(null);
+  const [profileSaveError, setProfileSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     let isMounted = true;
     queueMicrotask(() => {
       if (isMounted) {
-        setStoredUserState(getStoredUser());
-        setOnboardingState(getOnboardingState());
+        const user = getStoredUser();
+        const hydrated = getOnboardingState();
+        setStoredUserState(user);
+        setOnboardingState(hydrated);
+        setProfileDraft(hydrated.developerProfile);
       }
     });
 
@@ -73,6 +87,35 @@ export default function DashboardSettingsPage() {
       githubSkipped: false,
     });
     setOnboardingState(updated);
+  };
+
+  const handleSaveProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileSavedMsg(null);
+    setProfileSaveError(null);
+
+    if (!storedUser) {
+      setProfileSaveError("Sign in first to save developer profile preferences.");
+      return;
+    }
+
+    const errors = validateDeveloperProfile(profileDraft);
+    setProfileErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    try {
+      const updated = saveOnboardingState({
+        developerProfile: profileDraft,
+      });
+      setOnboardingState(updated);
+      setProfileSavedMsg("Developer profile preferences saved.");
+    } catch (err: unknown) {
+      setProfileSaveError(
+        err instanceof Error ? err.message : "Failed to save profile preferences."
+      );
+    }
   };
 
   const handleResetDatabase = async () => {
@@ -180,6 +223,158 @@ export default function DashboardSettingsPage() {
             <span>Manage Repositories</span>
           </Link>
         </div>
+
+        {/* Editable Developer Profile */}
+        <form
+          onSubmit={handleSaveProfile}
+          className="border-t border-[#DADDD3] pt-5 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171916]">
+                Developer Profile
+              </h2>
+              <p className="text-[11px] text-[#777D71]">
+                Saved locally for your signed-in account without changing onboarding or GitHub status.
+              </p>
+            </div>
+          </div>
+
+          {!storedUser && (
+            <div className="rounded-xs border border-[#DADDD3] bg-[#E8EAE3] p-3 text-xs text-[#777D71]">
+              Sign in to edit and save developer profile preferences.
+            </div>
+          )}
+
+          {profileSavedMsg && (
+            <div className="rounded-xs border border-[#35A56A]/40 bg-[#35A56A]/10 p-3 text-xs text-[#227247] flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>{profileSavedMsg}</span>
+            </div>
+          )}
+
+          {profileSaveError && (
+            <div className="rounded-xs border border-[#D65B56]/40 bg-[#D65B56]/10 p-3 text-xs text-[#B33833] flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{profileSaveError}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            {/* Role */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="settings-developer-role"
+                className="block font-mono text-[11px] text-[#777D71]"
+              >
+                Developer role <span className="text-[#D65B56]">*</span>
+              </label>
+              <select
+                id="settings-developer-role"
+                disabled={!storedUser}
+                value={profileDraft.role}
+                onChange={(e) => {
+                  setProfileErrors((prev) => ({ ...prev, role: undefined }));
+                  setProfileSavedMsg(null);
+                  setProfileDraft((prev) => ({ ...prev, role: e.target.value }));
+                }}
+                aria-invalid={Boolean(profileErrors.role)}
+                className="w-full rounded-xs border border-[#DADDD3] bg-[#FFFFFF] px-3 py-2 text-xs text-[#171916] focus:border-[#171916] focus:outline-none disabled:opacity-60"
+              >
+                <option value="">Select role...</option>
+                {DEVELOPER_ROLE_OPTIONS.map((role) => (
+                  <option key={role} value={role}>
+                    {role}
+                  </option>
+                ))}
+              </select>
+              {profileErrors.role && (
+                <p className="text-[11px] text-[#B33833]">{profileErrors.role}</p>
+              )}
+            </div>
+
+            {/* Usage Type */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="settings-usage-type"
+                className="block font-mono text-[11px] text-[#777D71]"
+              >
+                Usage type <span className="text-[#D65B56]">*</span>
+              </label>
+              <select
+                id="settings-usage-type"
+                disabled={!storedUser}
+                value={profileDraft.usageType}
+                onChange={(e) => {
+                  setProfileErrors((prev) => ({ ...prev, usageType: undefined }));
+                  setProfileSavedMsg(null);
+                  setProfileDraft((prev) => ({
+                    ...prev,
+                    usageType: e.target.value as DeveloperProfile["usageType"],
+                  }));
+                }}
+                aria-invalid={Boolean(profileErrors.usageType)}
+                className="w-full rounded-xs border border-[#DADDD3] bg-[#FFFFFF] px-3 py-2 text-xs text-[#171916] focus:border-[#171916] focus:outline-none disabled:opacity-60"
+              >
+                <option value="">Select usage...</option>
+                <option value="individual">Individual</option>
+                <option value="team">Team</option>
+              </select>
+              {profileErrors.usageType && (
+                <p className="text-[11px] text-[#B33833]">
+                  {profileErrors.usageType}
+                </p>
+              )}
+            </div>
+
+            {/* Intended Use */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="settings-intended-use"
+                className="block font-mono text-[11px] text-[#777D71]"
+              >
+                Primary goal <span className="text-[#D65B56]">*</span>
+              </label>
+              <select
+                id="settings-intended-use"
+                disabled={!storedUser}
+                value={profileDraft.intendedUse}
+                onChange={(e) => {
+                  setProfileErrors((prev) => ({ ...prev, intendedUse: undefined }));
+                  setProfileSavedMsg(null);
+                  setProfileDraft((prev) => ({
+                    ...prev,
+                    intendedUse: e.target.value,
+                  }));
+                }}
+                aria-invalid={Boolean(profileErrors.intendedUse)}
+                className="w-full rounded-xs border border-[#DADDD3] bg-[#FFFFFF] px-3 py-2 text-xs text-[#171916] focus:border-[#171916] focus:outline-none disabled:opacity-60"
+              >
+                <option value="">Select goal...</option>
+                {INTENDED_USE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+              {profileErrors.intendedUse && (
+                <p className="text-[11px] text-[#B33833]">
+                  {profileErrors.intendedUse}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={!storedUser}
+              className="rounded-xs bg-[#C6F36B] px-4 py-2 text-xs font-bold text-[#171916] border border-[#AEE64E] hover:bg-[#B5E856] disabled:opacity-50 transition-colors cursor-pointer disabled:cursor-not-allowed"
+            >
+              Save Profile
+            </button>
+          </div>
+        </form>
       </div>
 
       {/* 1. System Status & Capabilities */}

@@ -58,6 +58,11 @@ export function ImportGitHubModal({
     setImportedRepo(null);
   };
 
+  const handleClose = () => {
+    handleReset();
+    onClose();
+  };
+
   const validateUrl = (rawUrl: string, type: "issue" | "repo"): string | null => {
     const trimmed = rawUrl.trim();
     if (!trimmed) {
@@ -108,6 +113,9 @@ export function ImportGitHubModal({
     try {
       if (activeTab === "issue") {
         const issue = await importGitHubIssue(url.trim());
+        if (!issue?.id || !issue.id.trim()) {
+          throw new Error("Imported issue did not return a valid ID.");
+        }
         setImportedIssue(issue);
         setRequestState("success");
         if (onIssueImported) {
@@ -118,6 +126,9 @@ export function ImportGitHubModal({
         }
       } else {
         const repo = await importGitHubRepo(url.trim());
+        if (!repo?.id || !repo.id.trim()) {
+          throw new Error("Imported repository did not return a valid ID.");
+        }
         setImportedRepo(repo);
         setRequestState("success");
         if (onRepoImported) {
@@ -136,17 +147,25 @@ export function ImportGitHubModal({
   };
 
   const handleOpenIssue = () => {
-    if (importedIssue) {
-      onClose();
-      router.push(`/issues/${encodeURIComponent(importedIssue.id)}`);
+    const issueId = importedIssue?.id?.trim();
+    if (!issueId) {
+      setErrorMsg("Imported issue ID is unavailable.");
+      setRequestState("error");
+      return;
     }
+    handleClose();
+    router.push(`/dashboard/issues/${encodeURIComponent(issueId)}`);
   };
 
-  const handleOpenRepoIssues = () => {
-    if (importedRepo) {
-      onClose();
-      router.push(`/issues?repo=${encodeURIComponent(importedRepo.name)}`);
+  const handleOpenRepository = () => {
+    const repoId = importedRepo?.id?.trim();
+    if (!repoId) {
+      setErrorMsg("Imported repository ID is unavailable.");
+      setRequestState("error");
+      return;
     }
+    handleClose();
+    router.push(`/dashboard/repositories/${encodeURIComponent(repoId)}`);
   };
 
   const isPending = requestState === "validating" || requestState === "importing";
@@ -174,7 +193,9 @@ export function ImportGitHubModal({
             </div>
           </div>
           <button
-            onClick={onClose}
+            type="button"
+            onClick={handleClose}
+            aria-label="Close import modal"
             className="rounded-xs p-1 text-[#9BA095] hover:bg-[#292D27] hover:text-[#F5F5F0] transition-colors"
           >
             <X className="h-4 w-4" />
@@ -250,7 +271,7 @@ export function ImportGitHubModal({
             <div className="pt-2 flex justify-end gap-2 font-mono">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 className="rounded-xs border border-[#3A4037] bg-[#292D27] px-3.5 py-1.5 text-xs text-[#F5F5F0] hover:bg-[#3A4037]"
               >
                 Close
@@ -268,10 +289,10 @@ export function ImportGitHubModal({
               {activeTab === "repo" && (
                 <button
                   type="button"
-                  onClick={handleOpenRepoIssues}
+                  onClick={handleOpenRepository}
                   className="flex items-center gap-1.5 rounded-xs bg-[#C6F36B] px-3.5 py-1.5 text-xs font-bold text-[#171916] border border-[#AEE64E] hover:bg-[#B5E856]"
                 >
-                  <span>View repository issues</span>
+                  <span>Open repository</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               )}
@@ -323,7 +344,7 @@ export function ImportGitHubModal({
             <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#3A4037] font-mono">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 disabled={isPending}
                 className="rounded-xs border border-[#3A4037] bg-[#292D27] px-3.5 py-1.5 text-xs font-medium text-[#F5F5F0] hover:bg-[#3A4037] transition-colors"
               >

@@ -147,7 +147,7 @@ export default function DashboardOverviewPage() {
       {/* ====================================================================== */}
       {/* 1. PURPOSEFUL EMPTY STATE (When Database has No Real Data)              */}
       {/* ====================================================================== */}
-      {!isLoading && !hasRealData && (
+      {!isLoading && !error && !hasRealData && (
         <div className="mx-auto max-w-5xl px-4 sm:px-6 py-16 space-y-12">
           {/* Header Card */}
           <div className="rounded-xs border border-[#DADDD3] bg-[#E8EAE3] p-8 sm:p-12 text-center space-y-6">
@@ -184,6 +184,26 @@ export default function DashboardOverviewPage() {
                 <FolderGit2 className="h-4 w-4 text-[#777D71]" />
                 <span>Import Repository</span>
               </button>
+
+              <Link
+                href="/dashboard/settings"
+                className="flex items-center gap-2 rounded-xs bg-[#FFFFFF] px-5 py-2.5 text-xs font-semibold text-[#171916] border border-[#DADDD3] hover:bg-[#F5F5F0] active:translate-y-px transition-all"
+              >
+                <span>GitHub &amp; Settings</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#777D71]" />
+              </Link>
+            </div>
+
+            {/* Settings Note for Skipped GitHub */}
+            <div className="pt-2 text-xs text-[#777D71]">
+              Skipped GitHub during setup? Visit{" "}
+              <Link
+                href="/dashboard/settings"
+                className="font-mono font-semibold text-[#171916] underline hover:opacity-80"
+              >
+                Settings
+              </Link>{" "}
+              to check GitHub connection status or manage workspace preferences.
             </div>
 
             {/* Safety Note */}
@@ -285,41 +305,53 @@ export default function DashboardOverviewPage() {
 
           {/* Metric Counter Panels */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
-            <div className="rounded-xs border border-[#DADDD3] bg-[#E8EAE3] p-4 space-y-1">
+            <Link
+              href="/dashboard/repositories"
+              className="block rounded-xs border border-[#DADDD3] bg-[#E8EAE3] p-4 space-y-1 hover:border-[#171916] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171916] transition-colors"
+            >
               <div className="text-[11px] uppercase tracking-wider text-[#777D71]">
-                Repositories
+                Connected Repositories
               </div>
               <div className="text-2xl font-bold text-[#171916]">
                 {summary.repositories_count}
               </div>
-            </div>
+            </Link>
 
-            <div className="rounded-xs border border-[#DADDD3] bg-[#E8EAE3] p-4 space-y-1">
+            <Link
+              href="/dashboard/issues"
+              className="block rounded-xs border border-[#DADDD3] bg-[#E8EAE3] p-4 space-y-1 hover:border-[#171916] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171916] transition-colors"
+            >
               <div className="text-[11px] uppercase tracking-wider text-[#777D71]">
                 Total Issues
               </div>
               <div className="text-2xl font-bold text-[#171916]">
                 {summary.issues_count}
               </div>
-            </div>
+            </Link>
 
-            <div className="rounded-xs border border-[#DADDD3] bg-[#E8EAE3] p-4 space-y-1">
+            <Link
+              href="/dashboard/investigations"
+              className="block rounded-xs border border-[#DADDD3] bg-[#E8EAE3] p-4 space-y-1 hover:border-[#171916] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171916] transition-colors"
+            >
               <div className="text-[11px] uppercase tracking-wider text-[#777D71]">
-                Investigations
+                Recent Investigations
               </div>
               <div className="text-2xl font-bold text-[#171916]">
                 {summary.investigations_count}
               </div>
-            </div>
+            </Link>
 
-            <div className="rounded-xs border border-[#AEE64E] bg-[#C6F36B]/25 p-4 space-y-1">
+            <Link
+              href="/dashboard/investigations"
+              className="block rounded-xs border border-[#AEE64E] bg-[#C6F36B]/25 p-4 space-y-1 hover:border-[#171916] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171916] transition-colors"
+            >
               <div className="text-[11px] uppercase tracking-wider text-[#171916] font-semibold">
                 Awaiting Approval
               </div>
               <div className="text-2xl font-bold text-[#171916]">
                 {summary.awaiting_approval_count}
               </div>
-            </div>
+            </Link>
           </div>
 
           {/* Connected Repositories Section */}
@@ -503,8 +535,7 @@ export default function DashboardOverviewPage() {
         initialTab={importModalTab}
         onClose={() => setIsImportModalOpen(false)}
         onSuccess={() => {
-          setIsImportModalOpen(false);
-          loadData();
+          void loadData();
         }}
       />
     </main>

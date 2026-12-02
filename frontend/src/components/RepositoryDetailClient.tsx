@@ -742,7 +742,6 @@ export function RepositoryDetailClient({
         initialTab="issue"
         onClose={() => setIsImportModalOpen(false)}
         onSuccess={() => {
-          setIsImportModalOpen(false);
           void loadData();
         }}
       />

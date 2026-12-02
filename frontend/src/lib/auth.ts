@@ -13,6 +13,44 @@ export interface DeveloperProfile {
   intendedUse: string;
 }
 
+export interface DeveloperProfileErrors {
+  role?: string;
+  usageType?: string;
+  intendedUse?: string;
+}
+
+export const DEVELOPER_ROLE_OPTIONS = [
+  "Full-Stack Engineer",
+  "Backend Engineer",
+  "Frontend Engineer",
+  "DevOps / SRE",
+  "Engineering Manager",
+  "Other",
+] as const;
+
+export const INTENDED_USE_OPTIONS = [
+  "Investigating and understanding GitHub issues",
+  "Root-cause analysis and codebase exploration",
+  "Generating and reviewing fix proposals",
+  "Triaging issues across team repositories",
+] as const;
+
+export function validateDeveloperProfile(
+  profile: DeveloperProfile
+): DeveloperProfileErrors {
+  const errors: DeveloperProfileErrors = {};
+  if (!profile.role.trim()) {
+    errors.role = "Please select your developer role.";
+  }
+  if (!profile.usageType) {
+    errors.usageType = "Please select individual or team usage.";
+  }
+  if (!profile.intendedUse.trim()) {
+    errors.intendedUse = "Please select how you intend to use BugBunny.";
+  }
+  return errors;
+}
+
 export type GitHubConnectionStatus = "disconnected" | "pending" | "connected";
 
 export interface OnboardingState {

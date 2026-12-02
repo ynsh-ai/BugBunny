@@ -23,12 +23,16 @@ import { RepositoryItem } from "@/mock/types";
 import {
   completeOnboarding,
   DEFAULT_ONBOARDING_STATE,
+  DEVELOPER_ROLE_OPTIONS,
+  DeveloperProfileErrors,
   getOnboardingState,
   getStoredUser,
+  INTENDED_USE_OPTIONS,
   OnboardingState,
   saveOnboardingState,
   StoredUser,
   TOTAL_ONBOARDING_STEPS,
+  validateDeveloperProfile,
 } from "@/lib/auth";
 
 const STEPS_LABELS = [
@@ -38,34 +42,12 @@ const STEPS_LABELS = [
   "Select Repository",
 ];
 
-const ROLE_OPTIONS = [
-  "Full-Stack Engineer",
-  "Backend Engineer",
-  "Frontend Engineer",
-  "DevOps / SRE",
-  "Engineering Manager",
-  "Other",
-];
-
-const INTENDED_USE_OPTIONS = [
-  "Investigating and understanding GitHub issues",
-  "Root-cause analysis and codebase exploration",
-  "Generating and reviewing fix proposals",
-  "Triaging issues across team repositories",
-];
-
-interface ProfileErrors {
-  role?: string;
-  usageType?: string;
-  intendedUse?: string;
-}
-
 export default function OnboardingPage() {
   const router = useRouter();
   const [isHydrated, setIsHydrated] = useState(false);
   const [state, setState] = useState<OnboardingState>(DEFAULT_ONBOARDING_STATE);
   const [storedUser, setStoredUserState] = useState<StoredUser | null>(null);
-  const [profileErrors, setProfileErrors] = useState<ProfileErrors>({});
+  const [profileErrors, setProfileErrors] = useState<DeveloperProfileErrors>({});
 
   // Authorized repositories state (only fetched when backend confirms GitHub connection)
   const [repositories, setRepositories] = useState<RepositoryItem[]>([]);
@@ -155,16 +137,7 @@ export default function OnboardingPage() {
   const currentStep = state.currentStep;
 
   const validateProfile = (): boolean => {
-    const errors: ProfileErrors = {};
-    if (!state.developerProfile.role.trim()) {
-      errors.role = "Please select your developer role.";
-    }
-    if (!state.developerProfile.usageType) {
-      errors.usageType = "Please select individual or team usage.";
-    }
-    if (!state.developerProfile.intendedUse.trim()) {
-      errors.intendedUse = "Please select how you intend to use BugBunny.";
-    }
+    const errors = validateDeveloperProfile(state.developerProfile);
     setProfileErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -419,7 +392,7 @@ export default function OnboardingPage() {
                     className="w-full rounded-xs border border-[#3A4037] bg-[#141613] px-3.5 py-2.5 text-xs text-[#F5F5F0] focus:border-[#C6F36B] focus:outline-none"
                   >
                     <option value="">Select your role...</option>
-                    {ROLE_OPTIONS.map((role) => (
+                    {DEVELOPER_ROLE_OPTIONS.map((role) => (
                       <option key={role} value={role}>
                         {role}
                       </option>

@@ -23,7 +23,7 @@ export function IssueRow({ issue, compact = false }: IssueRowProps) {
       {/* Left section: ID, Title, Repo */}
       <div className="flex items-start gap-3 min-w-0 flex-1">
         <Link
-          href={`/issues/${encodeURIComponent(issue.id)}`}
+          href={`/dashboard/issues/${encodeURIComponent(issue.id)}`}
           className="font-mono text-xs font-semibold text-[#58a6ff] hover:underline shrink-0 pt-0.5"
         >
           {issue.id}
@@ -32,7 +32,7 @@ export function IssueRow({ issue, compact = false }: IssueRowProps) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href={`/issues/${encodeURIComponent(issue.id)}`}
+              href={`/dashboard/issues/${encodeURIComponent(issue.id)}`}
               className="text-xs sm:text-sm font-medium text-[#f0f6fc] hover:text-[#58a6ff] transition-colors truncate"
             >
               {issue.title}
@@ -87,7 +87,7 @@ export function IssueRow({ issue, compact = false }: IssueRowProps) {
         <PriorityBadge priority={issue.priority} />
 
         <Link
-          href={`/issues/${encodeURIComponent(issue.id)}`}
+          href={`/dashboard/issues/${encodeURIComponent(issue.id)}`}
           className="rounded-md border border-[#30363d] bg-[#21262d] p-1.5 text-[#8b949e] group-hover:border-[#383d4a] group-hover:text-[#f0f6fc] transition-colors"
           title={`View investigation ${issue.id}`}
         >

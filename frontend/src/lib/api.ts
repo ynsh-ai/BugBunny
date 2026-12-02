@@ -362,28 +362,23 @@ export function mapBackendIssueToIssueDetail(item: RawBackendIssue): IssueDetail
 
 export async function fetchIssues(): Promise<IssueDetail[]> {
   const baseUrl = getApiBaseUrl();
-  try {
-    const res = await fetch(`${baseUrl}/api/v1/issues`, {
-      headers: {
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
+  const res = await fetch(`${baseUrl}/api/v1/issues`, {
+    headers: {
+      Accept: "application/json",
+    },
+    cache: "no-store",
+  });
 
-    if (!res.ok) {
-      throw new Error(`Failed to fetch issues: ${res.status}`);
-    }
+  if (!res.ok) {
+    throw new Error(`Failed to fetch issues (${res.status} ${res.statusText})`);
+  }
 
-    const data = (await res.json()) as RawBackendIssue[];
-    if (!Array.isArray(data)) {
-      return [];
-    }
-
-    return data.map((item) => mapBackendIssueToIssueDetail(item));
-  } catch (err) {
-    console.warn("fetchIssues error:", err);
+  const data = (await res.json()) as RawBackendIssue[];
+  if (!Array.isArray(data)) {
     return [];
   }
+
+  return data.map((item) => mapBackendIssueToIssueDetail(item));
 }
 
 export async function fetchIssueDetail(issueId: string): Promise<IssueDetail | null> {
@@ -410,58 +405,40 @@ export async function fetchIssueDetail(issueId: string): Promise<IssueDetail | n
 
 export async function fetchWorkspaceSummary(): Promise<WorkspaceSummary> {
   const baseUrl = getApiBaseUrl();
-  try {
-    const res = await fetch(`${baseUrl}/api/v1/workspace/summary`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      return {
-        repositories_count: 0,
-        issues_count: 0,
-        investigations_count: 0,
-        awaiting_approval_count: 0,
-      };
-    }
-    return (await res.json()) as WorkspaceSummary;
-  } catch {
-    return {
-      repositories_count: 0,
-      issues_count: 0,
-      investigations_count: 0,
-      awaiting_approval_count: 0,
-    };
+  const res = await fetch(`${baseUrl}/api/v1/workspace/summary`, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch workspace summary (${res.status} ${res.statusText})`);
   }
+  return (await res.json()) as WorkspaceSummary;
 }
 
 export async function fetchRepositories(): Promise<RepositoryItem[]> {
   const baseUrl = getApiBaseUrl();
-  try {
-    const res = await fetch(`${baseUrl}/api/v1/repositories`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      return [];
-    }
-    const data = await res.json();
-    if (!Array.isArray(data)) return [];
-    return data.map((r) => ({
-      id: r.id,
-      name: r.name,
-      owner: r.owner,
-      githubUrl: r.github_url,
-      defaultBranch: r.default_branch,
-      isActive: r.is_active,
-      mode: r.mode,
-      fileCount: r.file_count,
-      files: r.file_tree,
-      createdAt: r.created_at,
-      updatedAt: r.updated_at,
-    }));
-  } catch {
-    return [];
+  const res = await fetch(`${baseUrl}/api/v1/repositories`, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch repositories (${res.status} ${res.statusText})`);
   }
+  const data = await res.json();
+  if (!Array.isArray(data)) return [];
+  return data.map((r) => ({
+    id: r.id,
+    name: r.name,
+    owner: r.owner,
+    githubUrl: r.github_url,
+    defaultBranch: r.default_branch,
+    isActive: r.is_active,
+    mode: r.mode,
+    fileCount: r.file_count,
+    files: r.file_tree,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  }));
 }
 
 function safeDecodeParam(value: string): string {
@@ -570,36 +547,32 @@ export async function fetchInvestigationDetail(
 
 export async function fetchInvestigations(): Promise<InvestigationItem[]> {
   const baseUrl = getApiBaseUrl();
-  try {
-    const res = await fetch(`${baseUrl}/api/v1/investigations`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      return [];
-    }
-    const data = await res.json();
-    if (!Array.isArray(data)) return [];
-    return data.map((inv) => ({
-      id: inv.id,
-      issue_id: inv.issue_id,
-      issue_key: inv.issue_key,
-      title: inv.title || inv.issue_key || "Issue Investigation",
-      repository_name: inv.repository_name,
-      status: inv.status,
-      current_stage:
-        inv.agent_runs && inv.agent_runs.length > 0
-          ? inv.agent_runs[inv.agent_runs.length - 1].stage
-          : "Requirements analysis",
-      root_cause_summary: inv.root_cause_summary,
-      mode: inv.mode,
-      branch_name: inv.branch_name,
-      started_at: inv.started_at,
-      completed_at: inv.completed_at,
-    }));
-  } catch {
-    return [];
+  const res = await fetch(`${baseUrl}/api/v1/investigations`, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch investigations (${res.status} ${res.statusText})`);
   }
+  const data = await res.json();
+  if (!Array.isArray(data)) return [];
+  return data.map((inv) => ({
+    id: inv.id,
+    issue_id: inv.issue_id,
+    issue_key: inv.issue_key,
+    title: inv.title || inv.issue_key || "Issue Investigation",
+    repository_name: inv.repository_name,
+    status: inv.status,
+    current_stage:
+      inv.agent_runs && inv.agent_runs.length > 0
+        ? inv.agent_runs[inv.agent_runs.length - 1].stage
+        : "Requirements analysis",
+    root_cause_summary: inv.root_cause_summary,
+    mode: inv.mode,
+    branch_name: inv.branch_name,
+    started_at: inv.started_at,
+    completed_at: inv.completed_at,
+  }));
 }
 
 export async function triggerInvestigation(issueId: string, mode?: string): Promise<IssueDetail | null> {
@@ -631,39 +604,23 @@ export async function triggerInvestigation(issueId: string, mode?: string): Prom
 
 export async function fetchSystemMode(): Promise<SystemMode> {
   const baseUrl = getApiBaseUrl();
-  try {
-    const res = await fetch(`${baseUrl}/api/v1/system/mode`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
+  const res = await fetch(`${baseUrl}/api/v1/system/mode`, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
 
-    if (!res.ok) {
-      return {
-        mode: "demo",
-        liveAvailable: false,
-        provider: "gemini",
-        model: "gemini-1.5-flash",
-        message: "Fallback demo mode",
-      };
-    }
-
-    const data = await res.json();
-    return {
-      mode: data.mode || "demo",
-      liveAvailable: Boolean(data.live_available),
-      provider: data.provider || "gemini",
-      model: data.model || "gemini-1.5-flash",
-      message: data.message || "",
-    };
-  } catch {
-    return {
-      mode: "demo",
-      liveAvailable: false,
-      provider: "gemini",
-      model: "gemini-1.5-flash",
-      message: "API offline or unreachable",
-    };
+  if (!res.ok) {
+    throw new Error(`Failed to fetch system mode (${res.status} ${res.statusText})`);
   }
+
+  const data = await res.json();
+  return {
+    mode: data.mode || "demo",
+    liveAvailable: Boolean(data.live_available),
+    provider: data.provider || "gemini",
+    model: data.model || "gemini-1.5-flash",
+    message: data.message || "",
+  };
 }
 
 export async function importGitHubRepo(url: string): Promise<RepositoryItem> {

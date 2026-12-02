@@ -57,7 +57,7 @@ async function fetchInvestigationBundle(investigationId: string): Promise<{
   const issueLookup = inv.issueKey || inv.issueId;
   const [issueData, repos] = await Promise.all([
     issueLookup ? fetchIssueDetail(issueLookup) : Promise.resolve(null),
-    inv.repositoryName ? fetchRepositories() : Promise.resolve([]),
+    inv.repositoryName ? fetchRepositories().catch(() => []) : Promise.resolve([]),
   ]);
 
   const matchedRepo = inv.repositoryName

@@ -220,18 +220,11 @@ function LoginFormContent({ forcedMode }: LoginFormProps) {
             </button>
           </div>
 
-          {/* Terms & Privacy Disclaimer */}
+          {/* Terms & Privacy Notice */}
           <div className="text-center pt-2">
             <p className="text-[11px] text-[#777D71] leading-relaxed">
-              By continuing, you agree to BugBunny&apos;s{" "}
-              <Link href="/settings" className="underline hover:text-[#9BA095]">
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link href="/settings" className="underline hover:text-[#9BA095]">
-                Privacy Policy
-              </Link>
-              .
+              By continuing, you agree to BugBunny&apos;s Terms of Service and
+              Privacy Policy.
             </p>
           </div>
         </div>

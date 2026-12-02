@@ -210,7 +210,6 @@ export default function RepositoriesPage() {
         initialTab="repo"
         onClose={() => setIsImportModalOpen(false)}
         onSuccess={() => {
-          setIsImportModalOpen(false);
           void loadRepositories();
         }}
       />
